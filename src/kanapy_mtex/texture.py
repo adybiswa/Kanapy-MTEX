@@ -251,7 +251,8 @@ class EBSDmap:
             self.ms_data.append(data)
         return
 
-    def calcORI(self, Ng, iphase=0, shared_area=None, nbins=12):
+    def calcORI(self, Ng, iphase=0, shared_area=None, nbins=12,
+                verbose=None, full_output=None):
         """
         Estimate optimum kernel half-width and produce reduced set of
         orientations for given number of grains.
@@ -273,6 +274,8 @@ class EBSDmap:
             Array with Ng Euler angles.
 
         """
+        if full_output is not None:
+            logging.warning('Full our not available in kanapy-mtex. Only returning array with Euler angles.')
         ms = self.ms_data[iphase]
         orired, odfred, ero = \
             self.eng.textureReconstruction(Ng, 'orientation',
@@ -335,7 +338,8 @@ def get_ipf_colors(ori_list, color_key=0):
 
 
 def createOriset(num, ang, omega, hist=None, shared_area=None,
-                 cs='m-3m', Nbase=10000):
+                 cs='m-3m', Nbase=10000, degree=True, resolution=None,
+                 full_output=None, verbose=None):
     """
     Create a set of num Euler angles according to the ODF defined by the 
     set of Euler angles ang and the kernel half-width omega.
@@ -376,9 +380,12 @@ def createOriset(num, ang, omega, hist=None, shared_area=None,
     eng.startup(nargout=0)
 
     # prepare parameters
+    if full_output is not None:
+        logging.warning('Full our not available in kanapy-mtex. Only returning array with Euler angles.')
     deg = np.pi / 180.
-    omega *= deg
-    ang = np.array(ang) * deg
+    if degree:
+        omega *= deg
+        ang = np.array(ang) * deg
     cs_ = eng.crystalSymmetry(cs)
     ori = eng.orientation('Euler', float(ang[0]), float(ang[1]),
                           float(ang[2]), cs_)
